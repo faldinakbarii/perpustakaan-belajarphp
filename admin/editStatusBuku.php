@@ -1,5 +1,11 @@
 <?php 
+session_start();
 require __DIR__ . '/../config/database.php';
+
+if (!isset($_SESSION["loginAdmin"])) {
+    header("Location: auth/login.php");
+    exit;
+}
 
 $id = $_GET["i"];
 $status = $_GET["s"];

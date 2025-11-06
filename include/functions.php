@@ -225,3 +225,59 @@ function Request($data) {
 
     return mysqli_affected_rows($database);
 }
+
+function LoginAdmin($credentials) {
+    global $database;
+
+    // define
+    $username = $credentials["username"];
+    $password = $credentials["password"];
+
+    // cek username
+    $checkUsername = mysqli_query($database, "SELECT * FROM admin WHERE username = '$username'");
+    if (mysqli_num_rows($checkUsername) > 0) {
+        // cek password
+        $checkPassword = ShowsUseAssoc("SELECT password FROM admin WHERE username = '$username'")[0];
+        if (password_verify($password, $checkPassword["password"])) {
+            $_SESSION["loginAdmin"] = true;
+            $_SESSION["dataAdmin"] = ShowsUseAssoc("SELECT * FROM admin WHERE username = '$username'")[0];
+            header("Location: ../admin.php");
+        } else {
+            return false;
+        }
+    } else {
+        return false;
+    }
+
+}
+
+function RegisterAdmin($credentials) {
+    global $database;
+
+    // define
+    $username = $credentials["username"];
+    $password = $credentials["password"];
+    $passwordC = $credentials["passwordConfirmation"];
+
+    // validasi username
+    $username = stripslashes(strtolower($username));
+
+    $checkUsername = mysqli_query($database, "SELECT * FROM admin WHERE username = '$username'");
+    if (mysqli_num_rows($checkUsername)) {
+        return "NAVAILUSRNM##";
+    }
+
+    // validasi password
+    $password = mysqli_real_escape_string($database, $password);
+
+    if ($password !== $passwordC) {
+        return "NOTSAME##";
+    }
+
+    // encrypt pw
+    $password = password_hash($password, PASSWORD_DEFAULT);
+
+    mysqli_query($database, "INSERT INTO admin VALUES(NULL, '$username', '$password')");
+
+    return mysqli_affected_rows($database);
+}

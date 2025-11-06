@@ -1,5 +1,12 @@
 <?php 
+session_start();
 require __DIR__ . '/../include/functions.php';
+
+if (!isset($_SESSION["loginAdmin"])) {
+    header("Location: auth/login.php");
+    exit;
+}
+
 
 $totalbuku = ShowsUseAssoc("SELECT COUNT(*) AS totalbuku FROM buku")[0];
 
@@ -33,6 +40,7 @@ $totalmember = ShowsUseAssoc("SELECT COUNT(*) AS totalmember FROM member")[0];
                     <span></span>
                 </div>
                 <h1 class="page-title">Dashboard</h1>
+                <a href="auth/logout.php" onclick="return confirm('Apakah anda yakin ingin logout?')"><button>Logout</button></a>
             </div>
         </div>
 

@@ -2,6 +2,11 @@
 session_start();
 require __DIR__ . '/../include/functions.php';
 
+if (!isset($_SESSION["loginAdmin"])) {
+    header("Location: auth/login.php");
+    exit;
+}
+
 $totalpermintaan = ShowsUseAssoc("SELECT COUNT(*) AS totalpermintaan FROM requests");
 $nourut = 1;
 
