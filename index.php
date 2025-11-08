@@ -18,7 +18,21 @@ $semua = ShowsUseAssoc("SELECT * FROM buku WHERE visibility = '1' LIMIT $index, 
 
 ?>
 
-<?php if (isset($_SESSION["loginUser"]) AND isset($_SESSION["dataUser"])) : ?>
+<?php 
+
+if (!isset($_SESSION["loginUser"]) && isset($_COOKIE["idn"])) {
+    $token = mysqli_real_escape_string($database, $_COOKIE["idn"]);
+    $user = ShowsUseAssoc("SELECT * FROM member WHERE cookie_token = '$token'");
+
+    if ($user && count($user) > 0) {
+        $_SESSION["loginUser"] = true;
+        $_SESSION["dataUser"] = $user[0];
+    }
+}
+
+?>
+
+<?php if (isset($_SESSION["loginUser"]) || isset($_SESSION["dataUser"])) : ?>
 
     <!DOCTYPE html>
 <html lang="id">

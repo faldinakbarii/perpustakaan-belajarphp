@@ -139,6 +139,14 @@ function LoginUser($credentials) {
         if (password_verify($password, $checkPassword["password"])) {
             $_SESSION["loginUser"] = true;
             $_SESSION["dataUser"] = ShowsUseAssoc("SELECT * FROM member WHERE nisn = '$nisn'")[0];
+
+            // remember me
+            if (isset($credentials["remember"])) {
+                $token = bin2hex(random_bytes(64));
+                mysqli_query($database, "UPDATE member SET cookie_token = '$token' WHERE nisn = '$nisn'");
+                setcookie("idn", $token, time() + (7 * 24 * 60 * 60), "/");
+            }
+
             header("Location: ../");
         }
     }
@@ -181,7 +189,7 @@ function RegisterUser($credentials) {
     // encrypt pw
     $password = password_hash($password, PASSWORD_DEFAULT);
 
-    mysqli_query($database, "INSERT INTO member VALUES(NULL, '$nisn', '$username', '$password', NULL)");
+    mysqli_query($database, "INSERT INTO member VALUES(NULL, '$nisn', '$username', '$password', NULL, NULL)");
 
     return mysqli_affected_rows($database);
 }
@@ -241,6 +249,7 @@ function LoginAdmin($credentials) {
         if (password_verify($password, $checkPassword["password"])) {
             $_SESSION["loginAdmin"] = true;
             $_SESSION["dataAdmin"] = ShowsUseAssoc("SELECT * FROM admin WHERE username = '$username'")[0];
+
             header("Location: ../admin.php");
         } else {
             return false;
